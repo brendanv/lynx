@@ -11,6 +11,7 @@ import {
   Alert,
 } from "@mantine/core";
 import classes from "./Login.module.css";
+import LynxLogo from "@/components/LynxLogo";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 const Login = () => {
@@ -38,39 +39,51 @@ const Login = () => {
 
   return (
     <div className={classes.wrapper}>
-      <Paper className={classes.form} radius={0} p={30}>
-        <Title order={2} className={classes.title} ta="center" mt="md" mb={50}>
-          Welcome back to Lynx!
-        </Title>
+      <Paper className={classes.form} radius={0}>
+        <div className={classes.brand}>
+          <LynxLogo />
+          <span className={classes.wordmark}>Lynx</span>
+        </div>
 
-        <form onSubmit={handleSubmit}>
-          {error && (
-            <Alert color="red" title="Login Failed" mb="md">
-              {error}
-            </Alert>
-          )}
+        <div className={classes.content}>
+          <Title order={1} className={classes.title}>
+            Welcome back
+          </Title>
+          <Text className={classes.subtitle}>
+            Sign in to pick up where you left off.
+          </Text>
 
-          <TextInput
-            label="Username"
-            placeholder="lynx"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-          <PasswordInput
-            label="Password"
-            placeholder="Your password"
-            mt="md"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <Button type="submit" fullWidth mt="xl">
-            Login
-          </Button>
-        </form>
+          <form onSubmit={handleSubmit}>
+            {error && (
+              <Alert color="red" title="Login Failed" mb="md">
+                {error}
+              </Alert>
+            )}
 
-        <Text ta="center" mt="md">
+            <TextInput
+              label="Username"
+              placeholder="lynx"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              size="md"
+            />
+            <PasswordInput
+              label="Password"
+              placeholder="Your password"
+              mt="md"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              size="md"
+            />
+            <Button type="submit" fullWidth mt="xl" size="md">
+              Login
+            </Button>
+          </form>
+        </div>
+
+        <Text className={classes.footnote}>
           Don&apos;t have an account? Contact your administrator.
         </Text>
       </Paper>

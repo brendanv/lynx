@@ -1,11 +1,16 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "@fontsource-variable/jetbrains-mono";
 import "@mantine/core/styles.css";
 import "@mantine/spotlight/styles.css";
 import "@mantine/notifications/styles.css";
 import "@mantine/nprogress/styles.css";
+import "@/styles/global.css";
 
-import { CSSVariablesResolver, MantineProvider } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
 import Router from "@/Router";
-import { theme } from "@/theme";
+import { theme, cssVariablesResolver } from "@/theme";
 import { Suspense } from "react";
 import { PocketBaseProvider } from "@/hooks/usePocketBase";
 import { Notifications } from "@mantine/notifications";
@@ -14,18 +19,13 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 const queryClient = new QueryClient();
 
-const resolver: CSSVariablesResolver = () => ({
-  variables: {
-    "--indicator-z-index": "25",
-  },
-  dark: {},
-  light: {},
-});
-
 export default function App() {
   return (
     <Suspense>
-      <MantineProvider theme={theme} cssVariablesResolver={resolver}>
+      <MantineProvider
+        theme={theme}
+        cssVariablesResolver={cssVariablesResolver}
+      >
         <QueryClientProvider client={queryClient}>
           <ReactQueryDevtools initialIsOpen={false} />
           <Notifications />

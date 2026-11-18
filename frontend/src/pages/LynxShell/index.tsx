@@ -1,11 +1,11 @@
 import React, { ReactNode } from "react";
 import {
-  Anchor,
   Avatar,
   AppShell,
   Burger,
   Group,
   NavLink,
+  UnstyledButton,
   rem,
   px,
   Kbd,
@@ -53,19 +53,20 @@ const ColorSchemeToggle = () => {
   const label = colorScheme.charAt(0).toUpperCase() + colorScheme.slice(1);
 
   let nextColorScheme: MantineColorScheme = "light";
-  let icon = <IconSunMoon size={24} stroke={1} />;
+  let icon = <IconSunMoon size={20} stroke={1.5} />;
   if (colorScheme === "dark") {
     nextColorScheme = "auto";
-    icon = <IconMoon size={24} stroke={1} />;
+    icon = <IconMoon size={20} stroke={1.5} />;
   } else if (colorScheme === "light") {
     nextColorScheme = "dark";
-    icon = <IconSun size={24} stroke={1} />;
+    icon = <IconSun size={20} stroke={1.5} />;
   }
   return (
     <NavLink
       onClick={() => setColorScheme(nextColorScheme)}
       label={label}
       leftSection={icon}
+      className={classes.navLink}
     />
   );
 };
@@ -77,21 +78,24 @@ const TopMenu = ({ burger }: { burger?: React.ReactElement }) => {
       <div className={classes.inner}>
         <Group wrap="nowrap" h="100%" px="md">
           {burger ? burger : null}
-          <Link to={URLS.HOME}>
+          <Link to={URLS.HOME} className={classes.brand}>
             <LynxLogo />
+            <span className={classes.wordmark}>Lynx</span>
           </Link>
         </Group>
         <Group h="100%" px="md">
-          <Anchor c="dimmed" underline="never" onClick={openMenu}>
-            <Group gap="xs">
-              <IconSearch size={px("1.25rem")} />
-              Search Lynx
-              <Group gap={0}>
-                <Kbd>⌘</Kbd>
-                <Kbd>K</Kbd>
-              </Group>
+          <UnstyledButton
+            className={classes.search}
+            onClick={openMenu}
+            aria-label="Search Lynx"
+          >
+            <IconSearch size={px("1rem")} stroke={1.75} />
+            <span className={classes.searchLabel}>Search Lynx</span>
+            <Group gap={2} className={classes.searchKbd}>
+              <Kbd size="xs">⌘</Kbd>
+              <Kbd size="xs">K</Kbd>
             </Group>
-          </Anchor>
+          </UnstyledButton>
         </Group>
       </div>
     </AppShell.Header>
@@ -120,11 +124,11 @@ const LynxShell = ({ children }: LynxShellProps) => {
     <AppShell
       header={{ height: 60 }}
       navbar={{
-        width: 200,
+        width: 220,
         breakpoint: "sm",
         collapsed: { mobile: !mobileOpened, desktop: !desktopOpened },
       }}
-      padding="md"
+      padding={{ base: "md", sm: "xl" }}
     >
       <TopMenu
         burger={
@@ -146,14 +150,16 @@ const LynxShell = ({ children }: LynxShellProps) => {
       />
       <AppShell.Navbar p="md">
         <AppShell.Section grow>
+          <div className={classes.navSectionLabel}>Library</div>
           {links.map((item) => (
             <NavLink
               key={item.label}
               component={Link}
               to={item.link}
               label={item.label}
-              leftSection={<item.icon size={24} stroke={1} />}
+              leftSection={<item.icon size={20} stroke={1.5} />}
               active={location.pathname === item.link}
+              className={classes.navLink}
             />
           ))}
         </AppShell.Section>
@@ -163,10 +169,11 @@ const LynxShell = ({ children }: LynxShellProps) => {
             component={Link}
             to={URLS.SETTINGS}
             label={user?.username}
+            className={classes.navLink}
             leftSection={
               <Avatar
                 m={0}
-                size={24}
+                size={20}
                 name={user?.name}
                 color="initials"
                 src={user?.avatar}
@@ -176,7 +183,8 @@ const LynxShell = ({ children }: LynxShellProps) => {
           <NavLink
             onClick={logout}
             label="Logout"
-            leftSection={<IconLogout size={24} stroke={1} />}
+            className={classes.navLink}
+            leftSection={<IconLogout size={20} stroke={1.5} />}
           />
         </AppShell.Section>
       </AppShell.Navbar>

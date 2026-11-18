@@ -1,0 +1,25 @@
+/* Base styles for the "Paper & Ink" design language. Tokens live in theme.ts. */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-feature-settings:
+    "cv11" 1,
+    "ss01" 1;
+}
+
+::selection {
+  background-color: var(--mantine-color-ember-2);
+  color: var(--mantine-color-black);
+}
+
+/* Mantine's code blocks and inline code inherit the warm palette. */
+code,
+pre,
+kbd {
+  font-family: var(--lynx-font-mono);
+}

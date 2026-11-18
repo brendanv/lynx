@@ -1,24 +1,62 @@
 .wrapper {
-  min-height: rem(900px);
+  min-height: 100vh;
   background-size: cover;
+  background-position: center;
   background-image: url(/img/lynx_login.png);
 }
 
 .form {
-  border-right: rem(1px) solid
-    light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-7));
-  min-height: rem(900px);
-  max-width: rem(450px);
-  padding-top: rem(80px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: rem(480px);
+  padding: 2rem 3rem;
+  background-color: var(--mantine-color-body);
+  border-right: 1px solid var(--lynx-rule);
 
   @media (max-width: $mantine-breakpoint-sm) {
     max-width: 100%;
+    padding: 1.5rem;
   }
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wordmark {
+  font-family: var(--lynx-font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 3rem;
+}
+
 .title {
-  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
-  font-family:
-    Greycliff CF,
-    var(--mantine-font-family);
+  font-size: 2.75rem;
+  font-weight: 520;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  margin-top: 0.5rem;
+  margin-bottom: 2.5rem;
+  font-family: var(--lynx-font-serif);
+  font-style: italic;
+  font-size: 1.1875rem;
+  color: var(--lynx-muted);
+}
+
+.footnote {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--lynx-muted);
 }

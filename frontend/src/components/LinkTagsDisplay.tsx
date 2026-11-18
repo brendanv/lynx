@@ -1,4 +1,5 @@
 import { Badge, Group, Button } from "@mantine/core";
+import classes from "./LinkTagsDisplay.module.css";
 import { useDisclosure } from "@mantine/hooks";
 import DrawerDialog from "@/components/DrawerDialog";
 import TagsEditor from "@/components/TagsEditor";
@@ -27,13 +28,14 @@ const LinkTagsDisplay = ({ link, linkMutator, size }: Props) => {
     link.suggested_tags?.filter((tag) => !manualTagIds.has(tag.id)) || [];
 
   return (
-    <Group>
+    <Group gap={6}>
       {link.tags.map((tag) => (
         <Badge
           key={tag.id}
           size={size}
-          variant="gradient"
-          gradient={{ from: "blue", to: "cyan", deg: 90 }}
+          variant="light"
+          color="gray"
+          classNames={{ root: classes.tag, label: classes.tagLabel }}
         >
           {tag.name}
         </Badge>
@@ -42,15 +44,25 @@ const LinkTagsDisplay = ({ link, linkMutator, size }: Props) => {
         <Badge
           key={`suggested-${tag.id}`}
           size={size}
-          variant="gradient"
-          gradient={{ from: "gray", to: "rgba(84, 84, 84, 1)", deg: 0 }}
+          variant="outline"
+          color="gray"
+          classNames={{
+            root: classes.suggested,
+            label: classes.suggestedLabel,
+          }}
+          title="Suggested tag"
         >
           {tag.name}
         </Badge>
       ))}
       {linkMutator ? (
         <>
-          <Button size={size} variant="subtle" onClick={openEdit}>
+          <Button
+            size={size}
+            variant="subtle"
+            onClick={openEdit}
+            className={classes.edit}
+          >
             {editLabel}
           </Button>
           <DrawerDialog title={editLabel} open={isEditOpen} onClose={closeEdit}>

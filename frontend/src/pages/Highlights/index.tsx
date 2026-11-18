@@ -28,7 +28,7 @@ import LinkTagsDisplay from "@/components/LinkTagsDisplay";
 import LynxGrid from "@/components/LynxGrid";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SearchBar, { SearchParams } from "./SearchBar";
-import { IconDotsVertical, IconTrash } from "@tabler/icons-react";
+import { IconDots, IconTrash } from "@tabler/icons-react";
 
 const generateURLWithFragment = (url: string, text: string) => {
   const urlWithoutFragment = url.split("#")[0];
@@ -174,7 +174,7 @@ const Highlights: React.FC = () => {
             );
             return (
               <div key={highlight.id}>
-                <Card withBorder shadow="sm">
+                <Card withBorder padding="lg" className={classes.card}>
                   <Group
                     justify="space-between"
                     align="top"
@@ -182,18 +182,25 @@ const Highlights: React.FC = () => {
                     wrap="nowrap"
                     gap="xs"
                   >
-                    <span>
-                      <Text size="lg" fw={700} lineClamp={2} component="div">
-                        {highlight.linkTitle}
+                    <span className={classes.heading}>
+                      <Text className={classes.dateline} lineClamp={1}>
+                        <span className={classes.source}>
+                          {highlight.linkHostname}
+                        </span>{" "}
+                        · {formattedDate}
                       </Text>
-                      <Text size="md" c="dimmed" lineClamp={1}>
-                        {formattedDate} | {highlight.linkHostname}
+                      <Text
+                        className={classes.linkTitle}
+                        lineClamp={2}
+                        component="div"
+                      >
+                        {highlight.linkTitle}
                       </Text>
                     </span>
                     <Menu>
                       <Menu.Target>
-                        <ActionIcon variant="subtle">
-                          <IconDotsVertical />
+                        <ActionIcon aria-label="Highlight actions">
+                          <IconDots size={16} stroke={1.5} />
                         </ActionIcon>
                       </Menu.Target>
                       <Menu.Dropdown>
@@ -213,7 +220,11 @@ const Highlights: React.FC = () => {
                       </Menu.Dropdown>
                     </Menu>
                   </Group>
-                  <Blockquote my="lg">{highlight.highlighted_text}</Blockquote>
+                  <Blockquote my="lg" className={classes.quote}>
+                    <span className={classes.marked}>
+                      {highlight.highlighted_text}
+                    </span>
+                  </Blockquote>
                   <LinkTagsDisplay
                     link={highlight}
                     size="xs"

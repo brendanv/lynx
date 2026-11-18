@@ -224,7 +224,7 @@ anonymousTest.describe("signed out pages", () => {
   anonymousTest("login", async ({ page, pageErrors }) => {
     await page.goto("/login");
     await expect(
-      page.getByRole("heading", { name: "Welcome back to Lynx!" }),
+      page.getByRole("heading", { name: "Welcome back" }),
     ).toBeVisible();
     await expect(page).toHaveTitle("Login | Lynx");
 
@@ -236,7 +236,7 @@ anonymousTest.describe("signed out pages", () => {
     await page.goto("/");
     await page.waitForURL("**/login");
     await expect(
-      page.getByRole("heading", { name: "Welcome back to Lynx!" }),
+      page.getByRole("heading", { name: "Welcome back" }),
     ).toBeVisible();
   });
 });

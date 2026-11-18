@@ -60,6 +60,7 @@ yarn format             # Format with prettier
 - `VITE_POCKETBASE_URL` env var controls which PocketBase instance the frontend connects to.
 - Article parsing uses `go-readability`; RSS ingestion uses `gofeed`.
 - An optional SingleFile integration enables full-page archiving via a separate container.
+- UI follows the "Paper & Ink" design language in `DESIGN.md` (tokens in `frontend/src/theme.ts`). Read it before adding or restyling UI.
 
 ## Custom API Endpoints
 

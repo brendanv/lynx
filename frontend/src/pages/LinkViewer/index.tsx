@@ -5,27 +5,22 @@ import {
   ActionIcon,
   Affix,
   Anchor,
-  BackgroundImage,
   Container,
   Text,
+  Title,
   Transition,
   TypographyStylesProvider,
-  Group,
-  Stack,
   Skeleton,
   Alert,
-  Box,
-  useComputedColorScheme,
   Button,
+  UnstyledButton,
 } from "@mantine/core";
 import {
   IconAlertCircle,
   IconArrowUp,
-  IconClockFilled,
+  IconArrowUpRight,
   IconFileTextAi,
-  IconLink,
-  IconUserFilled,
-  IconCalendarFilled,
+  IconHighlight,
 } from "@tabler/icons-react";
 import { FullBleedLynxShell } from "@/pages/LynxShell";
 import useLinkViewerQuery, {
@@ -41,6 +36,9 @@ import { Rangee } from "rangee";
 import useCreateHighlightMutation from "@/hooks/useCreateHighlightMutation";
 import DrawerDialog from "@/components/DrawerDialog";
 const rangee = new Rangee({ document });
+
+/** Measure for long-form text: roughly 70 characters per line. */
+const READING_WIDTH = 720;
 
 const LinkViewer = () => {
   const { id } = useParams();
@@ -76,92 +74,84 @@ const ArticleHeader: React.FC<{
 }> = ({ linkView }) => {
   const [isSummaryOpen, { open: openSummary, close: closeSummary }] =
     useDisclosure(false);
-  const colorScheme = useComputedColorScheme();
   const linkMutation = useLinkViewerMutation();
   const formattedDate = linkView.article_date?.toLocaleDateString("en-US", {
     year: "numeric" as const,
-    month: "short" as const,
+    month: "long" as const,
     day: "numeric" as const,
   });
-  const innerContent = (
-    <Container className={classes.fullWH} size="md">
-      <Stack
-        className={classes.fullWH}
-        pb="sm"
-        align="flex-start"
-        justify="flex-end"
-      >
-        <Text fw={700} size="xl">
+  const bylineItems = [
+    linkView.author ? (
+      <span key="author" className={classes.author}>
+        {linkView.author}
+      </span>
+    ) : null,
+    formattedDate ? <span key="date">{formattedDate}</span> : null,
+    linkView.read_time_display ? (
+      <span key="read">{linkView.read_time_display} read</span>
+    ) : null,
+  ].filter(Boolean);
+
+  return (
+    <header className={classes.header}>
+      <Container size={READING_WIDTH} px="lg">
+        {linkView.cleaned_url ? (
+          <Anchor
+            className={classes.kicker}
+            href={linkView.cleaned_url}
+            target="_blank"
+            rel="noreferrer"
+            underline="never"
+          >
+            {linkView.hostname}
+            <IconArrowUpRight size={12} stroke={2} />
+          </Anchor>
+        ) : null}
+        <Title order={1} className={classes.title}>
           {linkView.title}
-        </Text>
-        <Group gap="md" className={classes.metadata}>
-          {linkView.author ? (
-            <div className={classes.metadataWithIcon}>
-              <IconUserFilled size={16} />
-              {linkView.author}
-            </div>
-          ) : null}
-          {formattedDate ? (
-            <div className={classes.metadataWithIcon}>
-              <IconCalendarFilled size={16} />
-              {formattedDate}
-            </div>
-          ) : null}
-          {linkView.read_time_display ? (
-            <div className={classes.metadataWithIcon}>
-              <IconClockFilled size={16} />
-              {linkView.read_time_display}
-            </div>
-          ) : null}
-          {linkView.cleaned_url ? (
-            <div className={classes.metadataWithIcon}>
-              <IconLink size={16} />
-              <Anchor underline="hover" href={linkView.cleaned_url || ""}>
-                {linkView.hostname}
-              </Anchor>
-            </div>
-          ) : null}
+        </Title>
+        {linkView.excerpt ? (
+          <Text className={classes.dek}>{linkView.excerpt}</Text>
+        ) : null}
+        <div className={classes.byline}>
+          {bylineItems}
           {linkView.summary ? (
-            <div className={classes.metadataWithIcon}>
-              <IconFileTextAi size={16} />
-              <Anchor underline="hover" onClick={openSummary}>
-                View Summary
-              </Anchor>
-            </div>
+            <UnstyledButton
+              className={classes.summaryButton}
+              onClick={openSummary}
+            >
+              <IconFileTextAi size={14} stroke={1.75} />
+              Summary
+            </UnstyledButton>
           ) : null}
+        </div>
+        <div className={classes.tags}>
           <LinkTagsDisplay
-            size="xs"
+            size="sm"
             link={linkView}
             linkMutator={linkMutation}
           />
-          <DrawerDialog
-            title={`Summary for ${linkView.title}`}
-            open={isSummaryOpen}
-            onClose={closeSummary}
-          >
-            <pre className={classes.summaryPre}>{linkView.summary}</pre>
-          </DrawerDialog>
-        </Group>
-      </Stack>
-    </Container>
-  );
-  const secondImgClassName =
-    colorScheme === "light"
-      ? classes.headerImgLightOverlay
-      : classes.headerImgDarkOverlay;
-  return (
-    <Box className={classes.headerContainer}>
-      {linkView.header_image_url ? (
-        <BackgroundImage
-          className={`${classes.headerImg} ${secondImgClassName}`}
-          src={linkView.header_image_url}
+        </div>
+        <DrawerDialog
+          title={`Summary for ${linkView.title}`}
+          open={isSummaryOpen}
+          onClose={closeSummary}
         >
-          {innerContent}
-        </BackgroundImage>
+          <pre className={classes.summaryPre}>{linkView.summary}</pre>
+        </DrawerDialog>
+      </Container>
+      {linkView.header_image_url ? (
+        <Container size={READING_WIDTH + 160} px={0}>
+          <figure className={classes.figure}>
+            <img src={linkView.header_image_url} alt="" />
+          </figure>
+        </Container>
       ) : (
-        <div className={classes.fullWH}>{innerContent}</div>
+        <Container size={READING_WIDTH} px="lg">
+          <hr className={classes.rule} />
+        </Container>
       )}
-    </Box>
+    </header>
   );
 };
 
@@ -274,8 +264,8 @@ const ArticleView = ({ linkView }: { linkView: LinkView }) => {
     <FullBleedLynxShell>
       <NavigationProgress />
       <ArticleHeader linkView={linkView} />
-      <Container size="md">
-        <TypographyStylesProvider fz="lg" px="0.5rem">
+      <Container size={READING_WIDTH} px="lg" pb={96}>
+        <TypographyStylesProvider className={classes.prose}>
           <div
             className={classes.articleContent}
             dangerouslySetInnerHTML={{ __html: linkView.article_html || "" }}
@@ -286,7 +276,14 @@ const ArticleView = ({ linkView }: { linkView: LinkView }) => {
       </Container>
       {selection && (
         <Affix position={{ bottom: 20, right: 20 }}>
-          <Button onClick={saveHighlight}>Save Highlight</Button>
+          <Button
+            onClick={saveHighlight}
+            leftSection={<IconHighlight size={16} />}
+            color="dark"
+            className={classes.saveHighlight}
+          >
+            Save Highlight
+          </Button>
         </Affix>
       )}
       <Affix position={{ bottom: 20, right: selection ? 180 : 20 }}>
@@ -295,6 +292,7 @@ const ArticleView = ({ linkView }: { linkView: LinkView }) => {
             <ActionIcon
               radius="xl"
               size="lg"
+              variant="default"
               onClick={() => scrollTo({ y: 0 })}
               style={transitionStyles}
               aria-label="Scroll to top"
@@ -309,8 +307,8 @@ const ArticleView = ({ linkView }: { linkView: LinkView }) => {
 };
 
 const LoadingView: React.FC = () => (
-  <Container size="md">
-    <Skeleton height={200} mb="md" />
+  <Container size={READING_WIDTH} px="lg" pt={64}>
+    <Skeleton height={14} width="30%" mb="lg" />
     <Skeleton height={50} mb="sm" />
     <Skeleton height={20} mb="sm" />
     <Skeleton height={20} mb="sm" />
@@ -320,7 +318,7 @@ const LoadingView: React.FC = () => (
 );
 
 const ErrorView: React.FC<{ error: Error }> = ({ error }) => (
-  <Container size="md">
+  <Container size={READING_WIDTH} px="lg" pt={64}>
     <Alert icon={<IconAlertCircle size={16} />} title="Error" color="red">
       {error.message}
     </Alert>

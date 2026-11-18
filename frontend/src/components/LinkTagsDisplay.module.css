@@ -1,0 +1,31 @@
+.tag {
+  color: var(--lynx-ink);
+  background-color: light-dark(
+    var(--mantine-color-gray-1),
+    var(--mantine-color-dark-6)
+  );
+  border: 1px solid var(--lynx-rule);
+}
+
+.tagLabel::before {
+  content: "#";
+  color: var(--lynx-muted);
+  margin-right: 1px;
+}
+
+.suggested {
+  color: var(--lynx-muted);
+  border: 1px dashed var(--lynx-rule-strong);
+  background: transparent;
+}
+
+.suggestedLabel::before {
+  content: "+";
+  margin-right: 2px;
+}
+
+.edit {
+  font-family: var(--lynx-font-mono);
+  font-weight: 500;
+  padding-inline: 0.375rem;
+}
