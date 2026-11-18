@@ -8,9 +8,12 @@ import "@mantine/notifications/styles.css";
 import "@mantine/nprogress/styles.css";
 import "@/styles/global.css";
 
+// The theme must be imported before the router: it brings in
+// theme.module.css, which has to precede every page and component CSS module
+// so those can override the theme's classes.
+import { theme, cssVariablesResolver } from "@/theme";
 import { MantineProvider } from "@mantine/core";
 import Router from "@/Router";
-import { theme, cssVariablesResolver } from "@/theme";
 import { Suspense } from "react";
 import { PocketBaseProvider } from "@/hooks/usePocketBase";
 import { Notifications } from "@mantine/notifications";

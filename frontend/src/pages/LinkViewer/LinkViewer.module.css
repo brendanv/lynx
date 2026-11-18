@@ -44,19 +44,42 @@
   text-wrap: pretty;
 }
 
+/*
+ * Byline items are separated by a "·" that sits in each item's left margin.
+ * The inner row is pulled left by that margin and the outer box clips it, so
+ * when the byline wraps, the separator leading a new line is hidden instead of
+ * dangling at the start of it.
+ */
 .byline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0;
+  --byline-gap: 1.375rem;
+
   margin-top: 1.5rem;
+  overflow: hidden;
   font-family: var(--lynx-font-mono);
   font-size: 0.75rem;
   color: var(--lynx-muted);
+}
 
-  & > * + *::before {
+.bylineItems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.25rem;
+  margin-inline-start: calc(var(--byline-gap) * -1);
+
+  /* Flex wrapping moves whole items, so an item only breaks internally when
+     it is wider than the line on its own (a very long author name). */
+  & > * {
+    position: relative;
+    min-width: 0;
+    margin-inline-start: var(--byline-gap);
+  }
+
+  & > *::before {
     content: "·";
-    margin: 0 0.625rem;
+    position: absolute;
+    inset-inline-start: calc(var(--byline-gap) / -2);
+    transform: translateX(-50%);
     color: var(--lynx-rule-strong);
   }
 }
@@ -70,7 +93,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3125rem;
-  font: inherit;
+  font-family: var(--lynx-font-mono);
+  font-size: 0.75rem;
   color: var(--lynx-accent);
 
   & svg {
@@ -84,6 +108,10 @@
 }
 
 .tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
   margin-top: 1rem;
 }
 
@@ -226,7 +254,7 @@
   }
 
   & figcaption {
-    font-family: var(--lynx-font-sans, inherit);
+    font-family: var(--mantine-font-family);
     font-size: 0.8125rem;
     color: var(--lynx-muted);
     text-align: center;

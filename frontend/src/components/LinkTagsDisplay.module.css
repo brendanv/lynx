@@ -24,8 +24,17 @@
   margin-right: 2px;
 }
 
+/* Quieter than the tags it edits: small muted sans text, ink on hover. */
 .edit {
-  font-family: var(--lynx-font-mono);
   font-weight: 500;
-  padding-inline: 0.375rem;
+  padding-inline: 0.25rem;
+  color: var(--lynx-muted);
+
+  &:hover {
+    color: var(--lynx-ink);
+  }
+
+  & :global(.mantine-Button-section[data-position="left"]) {
+    margin-inline-end: 0.25rem;
+  }
 }

@@ -1,0 +1,83 @@
+/*
+ * Component styles for the "Paper & Ink" theme, applied through theme
+ * `classNames` in theme.ts.
+ *
+ * These live here rather than in theme `styles` because Mantine turns theme
+ * `styles` into inline `style` attributes, which no CSS module can override.
+ * As classes they sit after Mantine's own CSS and before every component's CSS
+ * module (theme.ts is imported ahead of the router in App.tsx), so a module
+ * class with the same specificity wins.
+ */
+
+.appShellHeader {
+  background-color: var(--lynx-chrome);
+  border-color: var(--lynx-rule);
+  backdrop-filter: saturate(1.2) blur(8px);
+}
+
+.appShellNavbar {
+  background-color: var(--lynx-chrome);
+  border-color: var(--lynx-rule);
+}
+
+.badge {
+  text-transform: none;
+  font-family: var(--lynx-font-mono);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.blockquote {
+  font-family: var(--lynx-font-serif);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  padding-block: 0.25rem;
+  padding-inline: 1.25rem 0;
+  background-color: transparent;
+  border-inline-start-width: 3px;
+}
+
+.button {
+  font-weight: 550;
+}
+
+.card {
+  background-color: var(--lynx-surface);
+  border-color: var(--lynx-rule);
+}
+
+.kbd {
+  font-family: var(--lynx-font-mono);
+  border-bottom-width: 1px;
+  background-color: transparent;
+}
+
+.modalTitle {
+  font-family: var(--lynx-font-serif);
+  font-size: 1.375rem;
+  font-weight: 560;
+}
+
+.navLink {
+  border-radius: var(--mantine-radius-sm);
+}
+
+.navLinkLabel {
+  font-size: 0.9375rem;
+}
+
+.paper {
+  background-color: var(--lynx-surface);
+}
+
+.tab {
+  font-weight: 500;
+}
+
+.tabsList {
+  --tab-border-color: var(--lynx-rule);
+}
+
+.title {
+  letter-spacing: -0.012em;
+}

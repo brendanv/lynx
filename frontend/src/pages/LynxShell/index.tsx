@@ -44,6 +44,30 @@ const links = [
   { link: URLS.SETTINGS, label: "Settings", icon: IconSettings },
 ];
 
+/**
+ * The nav item for the current location: its path must match and every query
+ * param it carries must be present. The most specific match wins, so
+ * `/?st=is_starred` is Favorites rather than Home, while `/?t=…` is still Home.
+ */
+const activeNavLink = (pathname: string, search: string) => {
+  const current = new URLSearchParams(search);
+  let best: { link: string; specificity: number } | null = null;
+  for (const { link } of links) {
+    const url = new URL(link, window.location.origin);
+    if (url.pathname !== pathname) {
+      continue;
+    }
+    const params = [...url.searchParams.entries()];
+    if (params.some(([key, value]) => current.get(key) !== value)) {
+      continue;
+    }
+    if (!best || params.length > best.specificity) {
+      best = { link, specificity: params.length };
+    }
+  }
+  return best?.link;
+};
+
 interface LynxShellProps {
   children: ReactNode;
 }
@@ -109,7 +133,7 @@ export const FullBleedLynxShell = ({
   return (
     <AppShell header={{ height: 60, collapsed: !pinned, offset: false }}>
       <TopMenu />
-      <AppShell.Main pt={`calc(${rem(60)}`}>{children}</AppShell.Main>
+      <AppShell.Main pt={rem(60)}>{children}</AppShell.Main>
     </AppShell>
   );
 };
@@ -119,6 +143,7 @@ const LynxShell = ({ children }: LynxShellProps) => {
   const [mobileOpened, { toggle: toggleMobile }] = useDisclosure();
   const [desktopOpened, { toggle: toggleDesktop }] = useDisclosure(true);
   const location = useLocation();
+  const activeLink = activeNavLink(location.pathname, location.search);
 
   return (
     <AppShell
@@ -158,7 +183,7 @@ const LynxShell = ({ children }: LynxShellProps) => {
               to={item.link}
               label={item.label}
               leftSection={<item.icon size={20} stroke={1.5} />}
-              active={location.pathname === item.link}
+              active={item.link === activeLink}
               className={classes.navLink}
             />
           ))}
@@ -175,7 +200,8 @@ const LynxShell = ({ children }: LynxShellProps) => {
                 m={0}
                 size={20}
                 name={user?.name}
-                color="initials"
+                color="ember"
+                variant="light"
                 src={user?.avatar}
               />
             }

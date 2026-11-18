@@ -1,0 +1,92 @@
+/*
+ * Shared anatomy for article cards (link cards, feed items): a mono dateline,
+ * a serif headline, a muted excerpt and a hairline footer. See DESIGN.md.
+ */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  height: 100%;
+  overflow: hidden;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+
+  &:hover {
+    border-color: var(--lynx-rule-strong);
+    box-shadow: var(--mantine-shadow-sm);
+  }
+}
+
+.dateline {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  font-family: var(--lynx-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lynx-muted);
+  white-space: nowrap;
+}
+
+.source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--lynx-accent);
+  font-weight: 600;
+}
+
+.date {
+  flex-shrink: 0;
+
+  &::before {
+    content: "·";
+    margin-right: 0.5rem;
+  }
+}
+
+.clamp {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.title {
+  font-family: var(--lynx-font-serif);
+  font-size: 1.3125rem;
+  font-weight: 560;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--lynx-ink);
+  text-decoration: none;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+
+  &:hover {
+    color: var(--lynx-accent);
+  }
+}
+
+.excerpt {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.5;
+  color: var(--lynx-muted);
+  text-decoration: none;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--lynx-rule);
+}

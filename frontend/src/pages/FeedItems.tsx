@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { usePocketBase } from "@/hooks/usePocketBase";
 import {
+  Anchor,
   Card,
   Text,
   Button,
@@ -11,6 +12,9 @@ import {
   Title,
   Container,
 } from "@mantine/core";
+import { IconArrowRight, IconBookmarkPlus } from "@tabler/icons-react";
+import cardClasses from "@/components/SharedCSS/ArticleCard.module.css";
+import { formatShortDate } from "@/utils/formatDate";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import URLS from "@/lib/urls";
 import parseNewLink from "@/utils/parseNewLink";
@@ -20,6 +24,8 @@ import Feed from "@/types/Feed";
 import { notifications } from "@mantine/notifications";
 import { useInvalidateLinksFeed } from "@/hooks/useLinksFeedQuery";
 import LynxGrid from "@/components/LynxGrid";
+import cx from "clsx";
+import classes from "./FeedItems.module.css";
 
 type FeedItem = {
   id: string;
@@ -31,6 +37,14 @@ type FeedItem = {
 };
 
 const ITEMS_PER_PAGE = 12;
+
+const hostnameOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+};
 
 const FeedItems: React.FC = () => {
   const { id: feedId } = useParams<{ id: string }>();
@@ -156,42 +170,65 @@ const FeedItems: React.FC = () => {
           Feed: {feedQuery.data?.name}
         </Title>
         <LynxGrid>
-          {feedItemQuery.data.items.map((item) => (
-            <div key={item.id}>
-              <Card shadow="sm" padding="lg" radius="md" withBorder>
-                <Card.Section>
-                  <Text fw={500} size="lg" lineClamp={2} p="md">
-                    {item.title}
+          {feedItemQuery.data.items.map((item) => {
+            const source = hostnameOf(item.url) || feedQuery.data?.name;
+            const date = formatShortDate(item.pub_date);
+            const isSaving = !!savingItems[item.id];
+            return (
+              <Card
+                key={item.id}
+                withBorder
+                padding="lg"
+                className={cardClasses.card}
+              >
+                <div className={cardClasses.dateline}>
+                  {source ? (
+                    <span className={cardClasses.source}>{source}</span>
+                  ) : null}
+                  {date ? (
+                    <span className={cardClasses.date}>{date}</span>
+                  ) : null}
+                </div>
+                <Text
+                  component="a"
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cx(cardClasses.title, cardClasses.clamp)}
+                >
+                  {item.title}
+                </Text>
+                {item.description ? (
+                  <Text className={cardClasses.excerpt} lineClamp={3}>
+                    {item.description}
                   </Text>
-                </Card.Section>
-                <Text size="sm" c="dimmed" mb="xs">
-                  {new Date(item.pub_date).toLocaleString()}
-                </Text>
-                <Text lineClamp={3} mb="md">
-                  {item.description}
-                </Text>
-                {item.saved_as_link ? (
-                  <Button
-                    component={Link}
-                    to={URLS.LINK_VIEWER(item.saved_as_link)}
-                    variant="light"
-                    fullWidth
-                  >
-                    View In Library
-                  </Button>
-                ) : (
-                  <Button
-                    onClick={() => saveToLibraryMutation.mutate({ item })}
-                    disabled={savingItems[item.id]}
-                    loading={savingItems[item.id]}
-                    fullWidth
-                  >
-                    {savingItems[item.id] ? "Saving..." : "Save to Library"}
-                  </Button>
-                )}
+                ) : null}
+                <div className={cx(cardClasses.footer, classes.footer)}>
+                  {item.saved_as_link ? (
+                    <Anchor
+                      component={Link}
+                      to={URLS.LINK_VIEWER(item.saved_as_link)}
+                      className={classes.inLibrary}
+                    >
+                      View in library
+                      <IconArrowRight size={12} stroke={2} />
+                    </Anchor>
+                  ) : (
+                    <Button
+                      size="compact-sm"
+                      variant="default"
+                      leftSection={<IconBookmarkPlus size={14} stroke={1.75} />}
+                      onClick={() => saveToLibraryMutation.mutate({ item })}
+                      disabled={isSaving}
+                      loading={isSaving}
+                    >
+                      Save to library
+                    </Button>
+                  )}
+                </div>
               </Card>
-            </div>
-          ))}
+            );
+          })}
         </LynxGrid>
         {feedItemQuery.data.totalPages > 1 && (
           <div

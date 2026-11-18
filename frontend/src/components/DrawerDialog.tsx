@@ -1,5 +1,5 @@
 import { useMediaQuery } from "@mantine/hooks";
-import { Drawer, Text, Modal } from "@mantine/core";
+import { Drawer, Modal } from "@mantine/core";
 
 interface Props {
   children: React.ReactNode;
@@ -14,11 +14,7 @@ const DrawerDialog = ({ children, title, open, onClose }: Props) => {
   if (!isLargeScreen) {
     return (
       <Drawer
-        title={
-          <Text size="lg" fw={700}>
-            {title}
-          </Text>
-        }
+        title={title}
         overlayProps={{ backgroundOpacity: 0.5, blur: 4 }}
         position="bottom"
         opened={open}
@@ -30,11 +26,7 @@ const DrawerDialog = ({ children, title, open, onClose }: Props) => {
   } else {
     return (
       <Modal
-        title={
-          <Text size="lg" fw={700}>
-            {title}
-          </Text>
-        }
+        title={title}
         overlayProps={{ backgroundOpacity: 0.5, blur: 4 }}
         opened={open}
         onClose={onClose}

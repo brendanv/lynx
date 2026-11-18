@@ -1,0 +1,16 @@
+.footer {
+  margin-top: auto;
+}
+
+.inLibrary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--lynx-font-mono);
+  font-size: 0.75rem;
+  color: var(--lynx-muted);
+
+  &:hover {
+    color: var(--lynx-accent);
+  }
+}

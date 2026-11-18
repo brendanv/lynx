@@ -18,6 +18,7 @@ import {
   Card,
   createTheme,
   CSSVariablesResolver,
+  Drawer,
   Kbd,
   MantineColorsTuple,
   Menu,
@@ -32,6 +33,7 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
+import classes from "./theme.module.css";
 
 /** Accent. Lynx coat ember: used for primary actions, active state, unread. */
 const ember: MantineColorsTuple = [
@@ -112,7 +114,10 @@ export const FONT_MONO =
 
 export const theme = createTheme({
   primaryColor: "ember",
-  primaryShade: { light: 7, dark: 5 },
+  // Dark mode uses the same shade as light. Mantine's autoContrast picks the
+  // text colour from the *light* shade for both schemes, so filled components
+  // always get white text; ember.5 + white is ~3.2:1, ember.7 + white ~5.4:1.
+  primaryShade: { light: 7, dark: 7 },
   autoContrast: true,
   luminanceThreshold: 0.4,
   colors: {
@@ -165,16 +170,9 @@ export const theme = createTheme({
 
   components: {
     AppShell: AppShell.extend({
-      styles: {
-        header: {
-          backgroundColor: "var(--lynx-chrome)",
-          borderColor: "var(--lynx-rule)",
-          backdropFilter: "saturate(1.2) blur(8px)",
-        },
-        navbar: {
-          backgroundColor: "var(--lynx-chrome)",
-          borderColor: "var(--lynx-rule)",
-        },
+      classNames: {
+        header: classes.appShellHeader,
+        navbar: classes.appShellNavbar,
       },
     }),
     ActionIcon: ActionIcon.extend({
@@ -185,75 +183,41 @@ export const theme = createTheme({
     }),
     Badge: Badge.extend({
       defaultProps: { variant: "light", radius: "sm" },
-      styles: {
-        root: {
-          textTransform: "none",
-          fontFamily: FONT_MONO,
-          fontWeight: 500,
-          letterSpacing: 0,
-        },
-      },
+      classNames: { root: classes.badge },
     }),
     Blockquote: Blockquote.extend({
       defaultProps: { color: "ember", radius: 0, iconSize: 0 },
-      styles: {
-        root: {
-          fontFamily: FONT_SERIF,
-          fontSize: "1.125rem",
-          lineHeight: 1.55,
-          paddingBlock: "0.25rem",
-          paddingInline: "1.25rem 0",
-          backgroundColor: "transparent",
-          borderInlineStartWidth: 3,
-        },
-      },
+      classNames: { root: classes.blockquote },
     }),
     Button: Button.extend({
       defaultProps: { radius: "sm" },
-      styles: { root: { fontWeight: 550 } },
+      classNames: { root: classes.button },
     }),
     Card: Card.extend({
       defaultProps: { radius: "md", shadow: undefined },
-      styles: {
-        root: {
-          backgroundColor: "var(--lynx-surface)",
-          borderColor: "var(--lynx-rule)",
-        },
-      },
+      classNames: { root: classes.card },
+    }),
+    Drawer: Drawer.extend({
+      classNames: { title: classes.modalTitle },
     }),
     Kbd: Kbd.extend({
-      styles: {
-        root: {
-          fontFamily: FONT_MONO,
-          borderBottomWidth: 1,
-          backgroundColor: "transparent",
-        },
-      },
+      classNames: { root: classes.kbd },
     }),
     Menu: Menu.extend({
       defaultProps: { shadow: "md", radius: "md" },
     }),
     Modal: Modal.extend({
       defaultProps: { radius: "md", overlayProps: { blur: 2 } },
-      styles: {
-        title: {
-          fontFamily: FONT_SERIF,
-          fontSize: "1.375rem",
-          fontWeight: 560,
-        },
-      },
+      classNames: { title: classes.modalTitle },
     }),
     NavLink: NavLink.extend({
-      styles: {
-        root: { borderRadius: "var(--mantine-radius-sm)" },
-        label: { fontSize: "0.9375rem" },
-      },
+      classNames: { root: classes.navLink, label: classes.navLinkLabel },
     }),
     Pagination: Pagination.extend({
       defaultProps: { radius: "sm" },
     }),
     Paper: Paper.extend({
-      styles: { root: { backgroundColor: "var(--lynx-surface)" } },
+      classNames: { root: classes.paper },
     }),
     Popover: Popover.extend({
       defaultProps: { shadow: "md", radius: "md" },
@@ -266,13 +230,10 @@ export const theme = createTheme({
     }),
     Tabs: Tabs.extend({
       defaultProps: { color: "ember" },
-      styles: {
-        tab: { fontWeight: 500 },
-        list: { "--tab-border-color": "var(--lynx-rule)" },
-      },
+      classNames: { tab: classes.tab, list: classes.tabsList },
     }),
     Title: Title.extend({
-      styles: { root: { letterSpacing: "-0.012em" } },
+      classNames: { root: classes.title },
     }),
     Tooltip: Tooltip.extend({
       defaultProps: { openDelay: 250, radius: "sm", fz: "xs" },
@@ -293,13 +254,13 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   light: {
     "--mantine-color-body": "#f6f3ec",
     "--mantine-color-text": "#1f1c18",
-    "--mantine-color-dimmed": "#7a7264",
+    "--mantine-color-dimmed": "#6f675a",
     "--mantine-color-default-border": "#e2ddd1",
     "--lynx-surface": "#fffdf9",
     "--lynx-chrome": "rgba(246, 243, 236, 0.92)",
     "--lynx-rule": "#e2ddd1",
     "--lynx-rule-strong": "#cfc8b9",
-    "--lynx-muted": "#7a7264",
+    "--lynx-muted": "#6f675a",
     "--lynx-ink": "#1f1c18",
     "--lynx-accent": "var(--mantine-color-ember-7)",
     "--lynx-accent-soft": "var(--mantine-color-ember-0)",

@@ -30,7 +30,14 @@ const Settings = () => {
         onChange={(value) => navigate(`/settings/${value}`)}
         keepMounted={false}
       >
-        <Tabs.List>
+        <Tabs.List
+          // One row on narrow screens; scroll sideways rather than wrap.
+          style={{
+            flexWrap: "nowrap",
+            overflowX: "auto",
+            scrollbarWidth: "none",
+          }}
+        >
           <Tabs.Tab value="general">Settings</Tabs.Tab>
           <Tabs.Tab value="tags">Tags</Tabs.Tab>
           <Tabs.Tab value="feeds">Feeds</Tabs.Tab>

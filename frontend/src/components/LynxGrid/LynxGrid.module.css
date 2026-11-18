@@ -1,6 +1,6 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
   grid-gap: var(--mantine-spacing-md);
   margin-bottom: var(--mantine-spacing-lg);
   align-items: start;

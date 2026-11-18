@@ -36,6 +36,42 @@ type Feed = {
   last_fetched_at: string;
 };
 
+/** Feed artwork, or nothing if the feed has none or it fails to load. */
+const FeedImage = ({ src }: { src: string }) => {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return null;
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      onError={() => setFailed(true)}
+      style={{
+        width: 50,
+        height: 50,
+        borderRadius: 8,
+        objectFit: "cover",
+        flexShrink: 0,
+      }}
+    />
+  );
+};
+
+const formatFetchedAt = (value: string | null | undefined) => {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) {
+    return "Never";
+  }
+  return date.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+};
+
 const Feeds = () => {
   usePageTitle("Feeds");
   const feedsQuery = useAllUserFeeds();
@@ -163,14 +199,10 @@ const InnerContent = ({ feeds }: { feeds: Feed[] }) => {
   });
 
   const FeedCard: React.FC<{ feed: Feed }> = ({ feed }) => (
-    <Card shadow="sm" padding="lg" radius="md" withBorder mb="md">
+    <Card padding="lg" withBorder mb="md">
       <Group justify="space-between">
         <Group>
-          <img
-            src={feed.image_url || "/img/lynx_placeholder.png"}
-            alt={feed.name}
-            style={{ width: 50, height: 50, borderRadius: 8 }}
-          />
+          <FeedImage src={feed.image_url} />
           <div>
             <Text fw={500}>{feed.name}</Text>
             <Text size="sm" c="dimmed">
@@ -219,8 +251,8 @@ const InnerContent = ({ feeds }: { feeds: Feed[] }) => {
       <Text size="sm" mt="sm">
         {feed.description}
       </Text>
-      <Text size="xs" c="dimmed" mt="sm">
-        Last fetched: {new Date(feed.last_fetched_at).toLocaleString()}
+      <Text size="xs" c="dimmed" ff="monospace" mt="sm">
+        Last fetched: {formatFetchedAt(feed.last_fetched_at)}
       </Text>
     </Card>
   );

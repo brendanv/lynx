@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useAllUserTagsWithoutMetadata } from "@/hooks/useAllUserTags";
-import { ActionIcon, Badge, Menu, TextInput, rem } from "@mantine/core";
+import { ActionIcon, Badge, Menu, TextInput } from "@mantine/core";
 import {
   IconCheck,
   IconSortAscending,
@@ -89,8 +89,9 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
             <Menu.Target>
               <ActionIcon
                 variant={
-                  searchParams.sort === "newest_first" ? "default" : "filled"
+                  searchParams.sort === "newest_first" ? "default" : "light"
                 }
+                color="ember"
                 className={classes.actionIcon}
               >
                 <IconSortAscending />
@@ -122,7 +123,8 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
           <Menu>
             <Menu.Target>
               <ActionIcon
-                variant={searchParams.tagId ? "filled" : "default"}
+                variant={searchParams.tagId ? "light" : "default"}
+                color="ember"
                 className={classes.actionIcon}
               >
                 <IconTag />
@@ -161,10 +163,12 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
             </Badge>
           ))}
           <Badge
-            leftSection={<IconX height={rem(12)} width={rem(12)} />}
+            component="button"
+            type="button"
+            leftSection={<IconX size={12} />}
             variant="light"
             onClick={clearSearchParams}
-            color="red"
+            color="gray"
           >
             Clear Filters
           </Badge>

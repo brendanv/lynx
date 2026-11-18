@@ -10,7 +10,9 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import type FeedLink from "@/types/FeedLink";
+import cx from "clsx";
 import classes from "./LinkCard.module.css";
+import cardClasses from "@/components/SharedCSS/ArticleCard.module.css";
 import dropdownClasses from "@/components/SharedCSS/DropdownIcon.module.css";
 import URLS from "@/lib/urls";
 import {
@@ -39,6 +41,7 @@ import { useMutation } from "@tanstack/react-query";
 import Thumbnail from "./Thumbnail";
 import DrawerDialog from "@/components/DrawerDialog";
 import TagsEditor from "@/components/TagsEditor";
+import { formatShortDate } from "@/utils/formatDate";
 
 interface Props {
   link: FeedLink;
@@ -48,18 +51,11 @@ interface Props {
   onToggleSelect?: (id: string) => void;
 }
 
-const formatDate = (date: Date | null | undefined) =>
-  date?.toLocaleDateString("en-US", {
-    year: "numeric" as const,
-    month: "short" as const,
-    day: "numeric" as const,
-  });
-
 const Dateline = ({ link }: { link: FeedLink }) => {
-  const formattedDate = formatDate(link.article_date);
+  const formattedDate = formatShortDate(link.article_date);
   return (
-    <div className={classes.dateline}>
-      <span className={classes.source}>
+    <div className={cardClasses.dateline}>
+      <span className={cardClasses.source}>
         {link.feed ? (
           <Link to={URLS.FEED_ITEMS(link.feed.id)} className={classes.feedLink}>
             {link.feed.name}
@@ -69,7 +65,7 @@ const Dateline = ({ link }: { link: FeedLink }) => {
         )}
       </span>
       {formattedDate ? (
-        <span className={classes.date}>{formattedDate}</span>
+        <span className={cardClasses.date}>{formattedDate}</span>
       ) : null}
     </div>
   );
@@ -195,13 +191,16 @@ const LinkCard = ({
     link.suggested_tags &&
     link.suggested_tags.filter((tag) => !manualTagIds.has(tag.id)).length > 0;
   const shouldDisplayTags = hasManualTags || hasUniqueSuggestedTags;
+  // The progress rule marks unfinished reading; a finished article needs none.
+  const progress = link.reading_progress || 0;
+  const showProgressRule = progress > 0 && !(!isUnread && progress >= 0.98);
 
   return (
     <>
       <Card
         withBorder
         padding="lg"
-        className={classes.card}
+        className={cx(cardClasses.card, classes.card)}
         data-selected={isSelected || undefined}
       >
         <div className={classes.top}>
@@ -220,7 +219,7 @@ const LinkCard = ({
         <div className={classes.body}>
           <div className={classes.text}>
             <Text
-              className={[classes.title, classes.clamp].join(" ")}
+              className={cx(cardClasses.title, cardClasses.clamp)}
               component="a"
               href={URLS.LINK_VIEWER(link.id)}
             >
@@ -228,7 +227,7 @@ const LinkCard = ({
             </Text>
             {link.excerpt ? (
               <Text
-                className={[classes.excerpt, classes.clamp].join(" ")}
+                className={cx(cardClasses.excerpt, cardClasses.clamp)}
                 component="a"
                 href={URLS.LINK_VIEWER(link.id)}
               >
@@ -249,7 +248,7 @@ const LinkCard = ({
           </div>
         ) : null}
 
-        <div className={classes.footer}>
+        <div className={cardClasses.footer}>
           <ReadStatus link={link} handleToggleUnread={handleToggleUnread} />
           <ActionIcon.Group className={classes.actions}>
             <Tooltip
@@ -381,10 +380,10 @@ const LinkCard = ({
             </Menu>
           </ActionIcon.Group>
         </div>
-        {link.reading_progress ? (
+        {showProgressRule ? (
           <div
             className={classes.progress}
-            style={{ width: `${Math.min(link.reading_progress, 1) * 100}%` }}
+            style={{ width: `${Math.min(progress, 1) * 100}%` }}
             aria-hidden
           />
         ) : null}
@@ -413,7 +412,11 @@ const LinkCard = ({
 
 export const LinkCardSkeleton = () => {
   return (
-    <Card withBorder padding="lg" className={classes.card}>
+    <Card
+      withBorder
+      padding="lg"
+      className={cx(cardClasses.card, classes.card)}
+    >
       <div className={classes.skeletons}>
         <Skeleton width="40%" height={rem("0.75rem")} />
         <Skeleton width="85%" height={rem("1.375rem")} />

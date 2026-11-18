@@ -188,14 +188,19 @@ const APIKeys: React.FC = () => {
         <TextInput
           value={newKeyName}
           onChange={(e) => setNewKeyName(e.target.value)}
-          radius="xl"
           size="md"
           mb="lg"
           placeholder="Add API Key"
           required
           rightSectionWidth={42}
           rightSection={
-            <ActionIcon type="submit" size={32} radius="xl" variant="filled">
+            <ActionIcon
+              type="submit"
+              size={32}
+              radius="sm"
+              variant="filled"
+              color="ember"
+            >
               <IconPlus
                 style={{ width: rem(18), height: rem(18) }}
                 stroke={1.5}

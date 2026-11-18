@@ -1,4 +1,5 @@
 import { Badge, Group, Button } from "@mantine/core";
+import { IconPencil } from "@tabler/icons-react";
 import classes from "./LinkTagsDisplay.module.css";
 import { useDisclosure } from "@mantine/hooks";
 import DrawerDialog from "@/components/DrawerDialog";
@@ -58,8 +59,10 @@ const LinkTagsDisplay = ({ link, linkMutator, size }: Props) => {
       {linkMutator ? (
         <>
           <Button
-            size={size}
+            size="compact-xs"
             variant="subtle"
+            color="gray"
+            leftSection={<IconPencil size={12} stroke={1.75} />}
             onClick={openEdit}
             className={classes.edit}
           >

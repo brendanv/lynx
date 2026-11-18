@@ -25,6 +25,7 @@ import classes from "./Highlights.module.css";
 import dropdownClasses from "@/components/SharedCSS/DropdownIcon.module.css";
 import URLS from "@/lib/urls";
 import LinkTagsDisplay from "@/components/LinkTagsDisplay";
+import { formatShortDate } from "@/utils/formatDate";
 import LynxGrid from "@/components/LynxGrid";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SearchBar, { SearchParams } from "./SearchBar";
@@ -164,14 +165,7 @@ const Highlights: React.FC = () => {
         />
         <LynxGrid>
           {highlightQuery.data.items.map((highlight) => {
-            const formattedDate = highlight.created?.toLocaleDateString(
-              "en-US",
-              {
-                year: "numeric" as const,
-                month: "short" as const,
-                day: "numeric" as const,
-              },
-            );
+            const formattedDate = formatShortDate(highlight.created);
             return (
               <div key={highlight.id}>
                 <Card withBorder padding="lg" className={classes.card}>

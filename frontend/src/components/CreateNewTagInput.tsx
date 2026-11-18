@@ -43,14 +43,19 @@ const CreateNewTagInput = ({ onTagCreated }: CreateNewTagInputProps) => {
   return (
     <form onSubmit={form.onSubmit(handleAdd as any)}>
       <TextInput
-        radius="xl"
         size="md"
         mb="lg"
         placeholder="Add tag"
         {...form.getInputProps("tagName")}
         rightSectionWidth={42}
         rightSection={
-          <ActionIcon type="submit" size={32} radius="xl" variant="filled">
+          <ActionIcon
+            type="submit"
+            size={32}
+            radius="sm"
+            variant="filled"
+            color="ember"
+          >
             <IconPlus
               style={{ width: rem(18), height: rem(18) }}
               stroke={1.5}

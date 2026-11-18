@@ -113,8 +113,17 @@ const ArticleHeader: React.FC<{
         {linkView.excerpt ? (
           <Text className={classes.dek}>{linkView.excerpt}</Text>
         ) : null}
-        <div className={classes.byline}>
-          {bylineItems}
+        {bylineItems.length > 0 ? (
+          <div className={classes.byline}>
+            <div className={classes.bylineItems}>{bylineItems}</div>
+          </div>
+        ) : null}
+        <div className={classes.tags}>
+          <LinkTagsDisplay
+            size="sm"
+            link={linkView}
+            linkMutator={linkMutation}
+          />
           {linkView.summary ? (
             <UnstyledButton
               className={classes.summaryButton}
@@ -124,13 +133,6 @@ const ArticleHeader: React.FC<{
               Summary
             </UnstyledButton>
           ) : null}
-        </div>
-        <div className={classes.tags}>
-          <LinkTagsDisplay
-            size="sm"
-            link={linkView}
-            linkMutator={linkMutation}
-          />
         </div>
         <DrawerDialog
           title={`Summary for ${linkView.title}`}

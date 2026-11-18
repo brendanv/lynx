@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useAllUserTagsWithoutMetadata } from "@/hooks/useAllUserTags";
 import useAllUserFeeds from "@/hooks/useAllUserFeeds";
-import { ActionIcon, Badge, Menu, TextInput, rem } from "@mantine/core";
+import { ActionIcon, Badge, Menu, TextInput } from "@mantine/core";
 import {
   IconCheck,
   IconFilter,
@@ -73,6 +73,11 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
     { value: "not_starred", label: "Not Starred" },
   ];
 
+  const isFilterMenuActive =
+    searchParams.readState !== "all" ||
+    searchParams.highlightState !== "all" ||
+    searchParams.starredState !== "all";
+
   const selectedFilters: string[] = [];
   if (searchParams.readState !== "all") {
     selectedFilters.push(`${searchParams.readState} only`);
@@ -116,9 +121,8 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
           <Menu>
             <Menu.Target>
               <ActionIcon
-                variant={
-                  searchParams.readState === "all" ? "default" : "filled"
-                }
+                variant={isFilterMenuActive ? "light" : "default"}
+                color="ember"
                 className={classes.actionIcon}
               >
                 <IconFilter />
@@ -199,8 +203,9 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
                 variant={
                   searchParams.sortBy === "added_to_library"
                     ? "default"
-                    : "filled"
+                    : "light"
                 }
+                color="ember"
                 className={classes.actionIcon}
               >
                 <IconSortAscending />
@@ -232,7 +237,8 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
           <Menu>
             <Menu.Target>
               <ActionIcon
-                variant={searchParams.tagId ? "filled" : "default"}
+                variant={searchParams.tagId ? "light" : "default"}
+                color="ember"
                 className={classes.actionIcon}
               >
                 <IconTag />
@@ -264,7 +270,8 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
           <Menu>
             <Menu.Target>
               <ActionIcon
-                variant={searchParams.feedId ? "filled" : "default"}
+                variant={searchParams.feedId ? "light" : "default"}
+                color="ember"
                 className={classes.actionIcon}
               >
                 <IconRss />
@@ -304,10 +311,12 @@ const SearchBar = ({ searchParams, onSearchParamsChange }: SearchBarProps) => {
             </Badge>
           ))}
           <Badge
-            leftSection={<IconX height={rem(12)} width={rem(12)} />}
+            component="button"
+            type="button"
+            leftSection={<IconX size={12} />}
             variant="light"
             onClick={clearSearchParams}
-            color="red"
+            color="gray"
           >
             Clear Filters
           </Badge>
