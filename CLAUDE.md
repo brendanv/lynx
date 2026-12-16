@@ -12,6 +12,7 @@ backend/        # Go backend (PocketBase-based)
   main.go       # Entry point
   lynx/         # Application logic (hooks, routes, middleware)
     feeds/      # RSS feed fetching and ingestion
+    mcpserver/  # MCP server exposing the user's library to AI clients
     singlefile/ # SingleFile archive integration
     summarizer/ # LLM summarization via OpenRouter
     tagger/     # LLM tag suggestions via OpenRouter
@@ -71,6 +72,7 @@ All endpoints require authentication (session or API key).
 | POST | `/lynx/parse_feed` | Add an RSS feed |
 | POST | `/lynx/generate_api_key` | Create a new API key |
 | POST | `/lynx/link/{id}/create_archive` | Trigger SingleFile archive for a link |
+| POST, GET, DELETE | `/lynx/mcp` | MCP server (streamable HTTP, stateless): `search_links`, `get_link`, `list_tags`, `get_highlights`, `save_link` |
 
 ## Testing
 

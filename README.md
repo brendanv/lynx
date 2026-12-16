@@ -30,6 +30,7 @@ Lynx is an easily self-hostable read-it-later service that lets you save article
   - Plus, multi-user support so friends and family can save their own links.
 - SQLite backend (powered by [Pocketbase](https://github.com/pocketbase/pocketbase)) for limited dependencies and great performance.
 - Light- and dark-mode support out of the box.
+- Built-in [MCP](https://modelcontextprotocol.io) server, so AI assistants can search, read and save to your library.
 
 <p align="center">
   <picture>
@@ -65,6 +66,32 @@ If you enabled the singlefile container and environment variable in your docker-
 
 This process is not perfect and depending on your setup can be slow (it sends an HTTP request to the [lynx-singlefile container](https://github.com/brendanv/lynx-singlefile), which runs headless Chrome to load the page and process everything into a single file) but it works pretty well. 
 
+## MCP server
+Lynx serves a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at `/lynx/mcp` (streamable HTTP transport), so MCP clients can work with your library. It offers these tools:
+
+| Tool | What it does |
+|------|--------------|
+| `search_links` | Search or list saved links by text, tag, read state or starred, with paging |
+| `get_link` | Read one link's AI summary, or its full article text in chunks |
+| `list_tags` | List your tags with link and highlight counts |
+| `get_highlights` | List your highlights, filtered by link, tag or text |
+| `save_link` | Save a new URL to your library |
+
+Authenticate with an API key: generate one in Lynx's Settings page and send it in the `X-API-KEY` header. Keys expire after 6 months. For a client configured with JSON, it typically looks like this:
+
+```json
+{
+  "mcpServers": {
+    "lynx": {
+      "type": "http",
+      "url": "https://your-server.com:8080/lynx/mcp",
+      "headers": { "X-API-KEY": "<your api key>" }
+    }
+  }
+}
+```
+
+The tools only ever see the key owner's links, tags and highlights.
 
 ## Contributing
 

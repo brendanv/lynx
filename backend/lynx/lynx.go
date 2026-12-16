@@ -12,6 +12,7 @@ import (
 	"github.com/pocketbase/pocketbase/tools/security"
 
 	"main/lynx/feeds"
+	"main/lynx/mcpserver"
 	"main/lynx/singlefile"
 	"main/lynx/summarizer"
 	"main/lynx/tagger"
@@ -38,6 +39,7 @@ func (s *DefaultSummarizer) MaybeSummarizeLink(app core.App, linkID string) {
 func InitializePocketbase(app core.App) {
 
 	apiKeyAuth := ApiKeyAuthMiddleware(app)
+	mcpHandler := mcpserver.NewHandler(app)
 
 	app.Cron().MustAdd("FetchFeeds", "0 */6 * * *", func() {
 		feeds.FetchAllFeeds((app))
@@ -65,6 +67,17 @@ func InitializePocketbase(app core.App) {
 		se.Router.POST("/lynx/link/{id}/create_archive", func(e *core.RequestEvent) error {
 			return handleArchiveLink(app, e)
 		}).Bind(apis.RequireAuth())
+
+		// MCP streamable HTTP transport. Methods are listed explicitly because a
+		// method-less route conflicts with the GET catch-all below.
+		serveMCP := func(e *core.RequestEvent) error {
+			ctx := mcpserver.WithUser(e.Request.Context(), e.Auth)
+			mcpHandler.ServeHTTP(e.Response, e.Request.WithContext(ctx))
+			return nil
+		}
+		for _, method := range []string{http.MethodPost, http.MethodGet, http.MethodDelete} {
+			se.Router.Route(method, "/lynx/mcp", serveMCP).Bind(apiKeyAuth, apis.RequireAuth())
+		}
 
 		se.Router.GET(
 			"/{path...}",

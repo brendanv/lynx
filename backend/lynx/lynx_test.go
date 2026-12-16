@@ -73,8 +73,8 @@ func TestHandleParseURL(t *testing.T) {
 			ExpectedStatus:  200,
 			ExpectedContent: []string{`"id":"mock_id_12345"`},
 			ExpectedEvents: map[string]int{
-				"OnRecordUpdate": 1,
-				"OnRecordAfterUpdateSuccess":  1,
+				"OnRecordUpdate":             1,
+				"OnRecordAfterUpdateSuccess": 1,
 			},
 			TestAppFactory: setupTestApp,
 			AfterTestFunc: func(t testing.TB, app *tests.TestApp, res *http.Response) {
@@ -553,5 +553,94 @@ func TestOnModelAfterCreateFeedItems(t *testing.T) {
 	// Check if convertFeedItemToLinkFunc was called
 	if !convertCalled {
 		t.Error("convertFeedItemToLinkFunc was not called after feed item creation")
+	}
+}
+
+func TestMCPEndpoint(t *testing.T) {
+	setupTestApp := func(t testing.TB) *tests.TestApp {
+		testApp, err := tests.NewTestApp(testDataDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		InitializePocketbase(testApp)
+		return testApp
+	}
+
+	rpc := func(method string, params string) func() *strings.Reader {
+		return func() *strings.Reader {
+			return strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"` + method + `","params":` + params + `}`)
+		}
+	}
+	listTools := rpc("tools/list", `{}`)
+	searchLinks := rpc("tools/call", `{"name":"search_links","arguments":{}}`)
+	mcpHeaders := func(auth map[string]string) map[string]string {
+		h := map[string]string{
+			"Content-Type": "application/json",
+			"Accept":       "application/json, text/event-stream",
+		}
+		for k, v := range auth {
+			h[k] = v
+		}
+		return h
+	}
+
+	scenarios := []tests.ApiScenario{
+		{
+			Name:            "Unauthenticated request",
+			Method:          http.MethodPost,
+			URL:             "/lynx/mcp",
+			Body:            listTools(),
+			Headers:         mcpHeaders(nil),
+			ExpectedStatus:  401,
+			ExpectedContent: []string{`"message":"The request requires valid record authorization token."`},
+			TestAppFactory:  setupTestApp,
+		},
+		{
+			Name:            "Expired API key",
+			Method:          http.MethodPost,
+			URL:             "/lynx/mcp",
+			Body:            listTools(),
+			Headers:         mcpHeaders(map[string]string{"X-API-KEY": "this_key_is_expired"}),
+			ExpectedStatus:  401,
+			ExpectedContent: []string{`"message":"Invalid or expired API key."`},
+			TestAppFactory:  setupTestApp,
+		},
+		{
+			Name:            "List tools with API key",
+			Method:          http.MethodPost,
+			URL:             "/lynx/mcp",
+			Body:            listTools(),
+			Headers:         mcpHeaders(map[string]string{"X-API-KEY": "this_is_a_test_api_key"}),
+			ExpectedStatus:  200,
+			ExpectedContent: []string{`"search_links"`, `"get_link"`, `"list_tags"`, `"get_highlights"`, `"save_link"`},
+			ExpectedEvents:  map[string]int{"OnRecordUpdate": 1, "OnRecordAfterUpdateSuccess": 1},
+			TestAppFactory:  setupTestApp,
+		},
+		{
+			Name:               "Search links only sees the API key owner's links",
+			Method:             http.MethodPost,
+			URL:                "/lynx/mcp",
+			Body:               searchLinks(),
+			Headers:            mcpHeaders(map[string]string{"X-API-KEY": "this_is_a_test_api_key"}),
+			ExpectedStatus:     200,
+			ExpectedContent:    []string{`"structuredContent":{"links":[]}`},
+			NotExpectedContent: []string{"8n3iq8dt6vwi4ph"},
+			ExpectedEvents:     map[string]int{"OnRecordUpdate": 1, "OnRecordAfterUpdateSuccess": 1},
+			TestAppFactory:     setupTestApp,
+		},
+		{
+			Name:            "Search links with session token",
+			Method:          http.MethodPost,
+			URL:             "/lynx/mcp",
+			Body:            searchLinks(),
+			Headers:         mcpHeaders(map[string]string{"Authorization": generateRecordToken("users", "test2@example.com")}),
+			ExpectedStatus:  200,
+			ExpectedContent: []string{`"id":"8n3iq8dt6vwi4ph"`},
+			TestAppFactory:  setupTestApp,
+		},
+	}
+
+	for _, scenario := range scenarios {
+		scenario.Test(t)
 	}
 }
